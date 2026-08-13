@@ -12,9 +12,7 @@ killrvideo-kafka-to-opensearch/
     ├── VideoKafkaConsumer.java        # main entry point + poll loop
     ├── OpenSearchClientFactory.java   # builds the OpenSearch client
     └── models/
-        ├── Video.java
-        ├── VideoPlayback.java
-        └── VideoRatings.java
+        └── Video.java
 ```
 
 ## Prerequisites
@@ -43,7 +41,9 @@ config files at runtime.
 |----------|---------|-------------|
 | `KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092` | Kafka broker list |
 | `KAFKA_TOPIC` | `videos` | Topic to consume |
-| `KAFKA_GROUP_ID` | `killrvideo-opensearch` | Consumer group ID |
+| `KAFKA_TYPE` | `confluent` or `apache` | Type of Kafka deployment |
+| `CONFLUENT_API_KEY` | API key, if using Confluent Kafka |
+| `CONFLUENT_API_SECRET` | API secret, if using Confluent Kafka |
 | `OPENSEARCH_HOST` | *(required)* | OpenSearch hostname or IP |
 | `OPENSEARCH_PORT` | `9200` | OpenSearch port |
 | `OPENSEARCH_USERNAME` | *(required)* | Basic-auth username |

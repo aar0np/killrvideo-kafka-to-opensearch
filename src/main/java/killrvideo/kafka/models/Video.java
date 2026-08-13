@@ -43,10 +43,6 @@ public class Video {
 
     private String language;
 
-    private VideoPlayback stats;
-
-    private VideoRatings ratings;
-
     public String getVideoid() {
         return videoid;
     }
@@ -157,21 +153,5 @@ public class Video {
 
     public void setLanguage(String language) {
         this.language = language;
-    }
-
-    public VideoPlayback getStats() {
-        return stats;
-    }
-
-    public void setStats(VideoPlayback stats) {
-        this.stats = stats;
-    }
-
-    public VideoRatings getRatings() {
-        return ratings;
-    }
-
-    public void setRatings(VideoRatings ratings) {
-        this.ratings = ratings;
     }
 }

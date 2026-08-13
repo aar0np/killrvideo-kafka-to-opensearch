@@ -36,8 +36,8 @@ public class OpenSearchClientFactory {
         String host     = requireEnv("OPENSEARCH_HOST");
         String username = requireEnv("OPENSEARCH_USERNAME");
         String password = requireEnv("OPENSEARCH_PASSWORD");
-        int    port     = System.getenv("OPENSEARCH_PORT") != null
-                ? Integer.parseInt(System.getenv("OPENSEARCH_PORT"))
+        int    port     = EnvLoader.get("OPENSEARCH_PORT") != null
+                ? Integer.parseInt(EnvLoader.get("OPENSEARCH_PORT"))
                 : 9200;
 
         final HttpHost httpHost = new HttpHost("https", host, port);
@@ -74,7 +74,7 @@ public class OpenSearchClientFactory {
     }
 
     private static String requireEnv(String name) {
-        String value = System.getenv(name);
+        String value = EnvLoader.get(name);
         if (value == null || value.isBlank()) {
             throw new IllegalStateException("Required environment variable not set: " + name);
         }
