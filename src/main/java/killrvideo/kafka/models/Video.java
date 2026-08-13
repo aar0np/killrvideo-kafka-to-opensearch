@@ -1,20 +1,22 @@
 package killrvideo.kafka.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.time.Instant;
 import java.util.Set;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Video {
 
     @JsonProperty("videoid")
-    private String videoid;
+    private String videoId;
 
     @JsonProperty("userid")
-    private String userid;
+    private String userId;
 
     @JsonProperty("name")
-    private String name;
+    private String title;
 
     private String description;
 
@@ -22,49 +24,50 @@ public class Video {
 
     private String location;
 
+    @JsonProperty("location_type")
     private String locationType;
 
     @JsonProperty("preview_image_location")
-    private String previewImageLocation;
+    private String thumbnailUrl;
 
     @JsonProperty("added_date")
-    private Instant addedDate;
+    private Instant submittedAt;
 
-    @JsonProperty("$vector")
-    private float[] videoVector;
+    @JsonProperty("vector")
+    private float[] vector;
 
     @JsonProperty("youtube_id")
-    private String youtubeid;
+    private String youtubeVideoId;
 
-    @JsonProperty("content_rating")
-    private String contentRating;
+    @JsonProperty("average_rating")
+    private String averageRating;
 
     private String category;
 
     private String language;
 
-    public String getVideoid() {
-        return videoid;
+    public String getVideoId() {
+        return videoId;
     }
 
-    public void setVideoid(String videoid) {
-        this.videoid = videoid;
+    public void setVideoId(String videoid) {
+        this.videoId = videoid;
     }
 
-    public String getUserid() {
-        return userid;
+    public String getUserId() {
+        return userId;
     }
 
-    public void setUserid(String userid) {
-        this.userid = userid;
+    public void setUserId(String userid) {
+        this.userId = userid;
     }
 
-    public String getName() {
-        return name;
+    public String getTitle() {
+        return title;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setName(String title) {
+        this.title = title;
     }
 
     public String getDescription() {
@@ -99,44 +102,44 @@ public class Video {
         this.locationType = locationType;
     }
 
-    public String getPreviewImageLocation() {
-        return previewImageLocation;
+    public String getThumbnailUrl() {
+        return thumbnailUrl;
     }
 
-    public void setPreviewImageLocation(String previewImageLocation) {
-        this.previewImageLocation = previewImageLocation;
+    public void setThumbnailUrl(String thumbnailUrl) {
+        this.thumbnailUrl = thumbnailUrl;
     }
 
-    public Instant getAddedDate() {
-        return addedDate;
+    public Instant getSubmittedAt() {
+        return submittedAt;
     }
 
-    public void setAddedDate(Instant addedDate) {
-        this.addedDate = addedDate;
+    public void setSubmittedAt(Instant submittedAt) {
+        this.submittedAt = submittedAt;
     }
 
-    public float[] getVideoVector() {
-        return videoVector;
+    public float[] getVector() {
+        return vector;
     }
 
-    public void setVideoVector(float[] videoVector) {
-        this.videoVector = videoVector;
+    public void setVector(float[] videoVector) {
+        this.vector = videoVector;
     }
 
-    public String getYoutubeid() {
-        return youtubeid;
+    public String getYoutubeVideoId() {
+        return youtubeVideoId;
     }
 
-    public void setYoutubeid(String youtubeid) {
-        this.youtubeid = youtubeid;
+    public void setYoutubeVideoId(String youtubeid) {
+        this.youtubeVideoId = youtubeid;
     }
 
-    public String getContentRating() {
-        return contentRating;
+    public String getAverageRating() {
+        return averageRating;
     }
 
-    public void setContentRating(String contentRating) {
-        this.contentRating = contentRating;
+    public void setAverageRating(String contentRating) {
+        this.averageRating = contentRating;
     }
 
     public String getCategory() {
@@ -153,5 +156,24 @@ public class Video {
 
     public void setLanguage(String language) {
         this.language = language;
+    }
+
+    @Override
+    public String toString() {
+        return "Video{" +
+                "videoId='" + videoId + '\'' +
+                ", userId='" + userId + '\'' +
+                ", title='" + title + '\'' +
+                ", description='" + description + '\'' +
+                ", tags=" + tags +
+                ", location='" + location + '\'' +
+                ", locationType='" + locationType + '\'' +
+                ", thumbnailUrl='" + thumbnailUrl + '\'' +
+                ", submittedAt=" + submittedAt +
+                ", youtubeVideoId='" + youtubeVideoId + '\'' +
+                ", averageRating='" + averageRating + '\'' +
+                ", category='" + category + '\'' +
+                ", language='" + language + '\'' +
+                '}';
     }
 }

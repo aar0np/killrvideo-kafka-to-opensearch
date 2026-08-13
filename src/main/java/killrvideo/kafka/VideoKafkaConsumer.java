@@ -1,5 +1,6 @@
 package killrvideo.kafka;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -37,7 +38,12 @@ import java.util.List;
  * </ul>
  *
  * <h2>Message format</h2>
- * Each Kafka message value must be a JSON object matching the {@link Video} schema.
+ * Each Kafka message value is a JSON envelope with a nested {@code "video"} object:
+ * <pre>
+ * {"video": {...}, "event_type": "VIDEO_SUBMITTED", "event_time": 1786634003.172}
+ * </pre>
+ * The consumer unwraps the {@code "video"} field and maps it to {@link Video}.
+ * If no {@code "video"} key is present the whole message is treated as a bare Video.
  * The message key (if present) is ignored; the document ID used in OpenSearch is
  * the video's {@code videoid} field.
  */
@@ -67,7 +73,8 @@ public class VideoKafkaConsumer {
         this.indexName        = indexName;
         this.objectMapper     = new ObjectMapper()
                 .registerModule(new JavaTimeModule())
-                .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+                .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+                .configure(DeserializationFeature.READ_DATE_TIMESTAMPS_AS_NANOSECONDS, true);
     }
 
     /**
@@ -98,29 +105,39 @@ public class VideoKafkaConsumer {
 
         Video video;
         try {
-            video = objectMapper.readValue(json, Video.class);
+            JsonNode root = objectMapper.readTree(json);
+            JsonNode videoNode = root.path("video");
+            if (videoNode.isMissingNode()) {
+                // fall back to treating the whole message as a Video
+                video = objectMapper.treeToValue(root, Video.class);
+            } else {
+                video = objectMapper.treeToValue(videoNode, Video.class);
+            }
         } catch (Exception e) {
             log.error("Failed to deserialize message at offset {}: {}", record.offset(), e.getMessage());
             return;
         }
 
-        if (video.getVideoid() == null || video.getVideoid().isBlank()) {
-            log.warn("Skipping video with missing videoid at offset {}", record.offset());
+        if (video.getVideoId() == null || video.getVideoId().isBlank()) {
+            log.warn("Skipping video with missing videoId at offset {}", record.offset());
+            log.info("JSON=" + json);
             return;
         }
 
         // write into OpenSearch
         try {
+            log.info("Read video '{}' (offset={})", video.getVideoId(), record.offset());
+
             IndexRequest<Video> request = new IndexRequest.Builder<Video>()
                     .index(indexName)
-                    .id(video.getVideoid())
+                    .id(video.getVideoId())
                     .document(video)
                     .build();
 
             openSearchClient.index(request);
-            log.info("Indexed video '{}' (offset={})", video.getVideoid(), record.offset());
+            log.info("Indexed video '{}' (offset={})", video.getVideoId(), record.offset());
         } catch (Exception e) {
-            log.error("Failed to index video '{}': {}", video.getVideoid(), e.getMessage());
+            log.error("Failed to index video '{}': {}", video.getVideoId(), e.getMessage());
         }
     }
 

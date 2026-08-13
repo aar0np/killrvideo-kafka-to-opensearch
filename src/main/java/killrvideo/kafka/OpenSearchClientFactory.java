@@ -8,6 +8,9 @@ import org.apache.hc.client5.http.ssl.ClientTlsStrategyBuilder;
 import org.apache.hc.client5.http.ssl.NoopHostnameVerifier;
 import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.ssl.SSLContextBuilder;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.opensearch.client.json.jackson.JacksonJsonpMapper;
 import org.opensearch.client.opensearch.OpenSearchClient;
 import org.opensearch.client.transport.OpenSearchTransport;
@@ -40,7 +43,7 @@ public class OpenSearchClientFactory {
                 ? Integer.parseInt(EnvLoader.get("OPENSEARCH_PORT"))
                 : 9200;
 
-        final HttpHost httpHost = new HttpHost("https", host, port);
+        final HttpHost httpHost = new HttpHost("http", host, port);
 
         final BasicCredentialsProvider credentialsProvider = new BasicCredentialsProvider();
         credentialsProvider.setCredentials(
@@ -55,7 +58,10 @@ public class OpenSearchClientFactory {
 
         final OpenSearchTransport transport = ApacheHttpClient5TransportBuilder
                 .builder(httpHost)
-                .setMapper(new JacksonJsonpMapper())
+                .setMapper(new JacksonJsonpMapper(
+                        new ObjectMapper()
+                                .registerModule(new JavaTimeModule())
+                                .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)))
                 .setHttpClientConfigCallback(httpClientBuilder -> {
                     final var tlsStrategy = ClientTlsStrategyBuilder.create()
                             .setSslContext(sslContext)
